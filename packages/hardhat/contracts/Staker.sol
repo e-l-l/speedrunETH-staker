@@ -22,7 +22,7 @@ contract Staker {
     event Stake(address indexed staker, uint256 amount);
 
     error NotAfterDeadline();
-
+    error ThresholdNotMet();
     error WithrawOnMetThreshold();
     // Collect funds in a payable `stake()` function and track individual `balances` with a mapping:
     // (Make sure to add a `Stake(address,uint256)` event and emit it for the frontend `All Stakings` tab to display)
@@ -33,7 +33,10 @@ contract Staker {
     // After some `deadline` allow anyone to call an `execute()` function
         // If the deadline has passed and the threshold is met, it should call `exampleExternalContract.complete{value: address(this).balance}()`
     function execute() public {
-        if (block.timestamp >= deadline && address(this).balance >= threshold) {
+        if (block.timestamp < deadline) {
+            revert NotAfterDeadline();
+        }
+        if (address(this).balance >= threshold) {
             exampleExternalContract.complete{value: address(this).balance}();
         }
     }
