@@ -44,9 +44,14 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
     functionName: "completed",
     watch: true,
   });
+  const { data: canWithdraw } = useScaffoldReadContract({
+    contractName: "Staker",
+    functionName: "canWithdraw",
+    watch: true,
+  });
 
   const { writeContractAsync } = useScaffoldWriteContract({ contractName: "Staker" });
-
+  const stakeValue = 0.005;
   return (
     <div className="flex items-center flex-col flex-grow w-full px-4 gap-12">
       {isStakingCompleted && (
@@ -109,6 +114,7 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
             </button>
             <button
               className="btn btn-primary uppercase"
+              disabled={!canWithdraw}
               onClick={async () => {
                 try {
                   await writeContractAsync({ functionName: "withdraw" });
@@ -124,13 +130,13 @@ export const StakeContractInteraction = ({ address }: { address?: string }) => {
             className="btn btn-primary uppercase"
             onClick={async () => {
               try {
-                await writeContractAsync({ functionName: "stake", value: parseEther("0.005") });
+                await writeContractAsync({ functionName: "stake", value: parseEther(stakeValue.toString()) });
               } catch (err) {
                 console.error("Error calling stake function", err);
               }
             }}
           >
-            🔏 Stake 0.005 ether!
+            🔏 Stake {stakeValue} ether!
           </button>
         </div>
       </div>

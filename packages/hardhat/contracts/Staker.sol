@@ -11,7 +11,7 @@ contract Staker {
     // Deadline is set to 60 seconds from contract deployment time
     // block.timestamp returns the current block's timestamp
     // Adding 60 seconds creates a deadline 1 minute in the future
-    uint256 public deadline = block.timestamp + 60 seconds;
+    uint256 public deadline = block.timestamp + 72 hours;
     
     mapping(address => uint256) public balances;
 
@@ -39,6 +39,10 @@ contract Staker {
         if (address(this).balance >= threshold) {
             exampleExternalContract.complete{value: address(this).balance}();
         }
+    }
+    
+    function canWithdraw() public view returns (bool) {
+        return block.timestamp >= deadline && address(this).balance < threshold;
     }
 
     // If the `threshold` was not met, allow everyone to call a `withdraw()` function to withdraw their balance
